@@ -1,0 +1,9 @@
+# Install PyTorch first, from the CUDA 12.8 index (RTX 50xx / Blackwell GPUs need cu128 builds):
+#   pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cu128
+# then:
+#   pip install -r requirements.txt
+# setup_linux.sh does both. Versions below are the ones the training script was tested with.
+ultralytics==8.4.230
+numpy>=2.0  # np.bitwise_count is used for pHash distances
+opencv-python>=4.10
+psutil>=5.9

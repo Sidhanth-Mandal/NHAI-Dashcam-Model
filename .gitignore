@@ -1,0 +1,23 @@
+# secrets
+.env
+.env.*
+
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# data, weights and training outputs live outside git (see README)
+work/
+runs/
+*.pt
+*.cache
+*.tar
+*.zip
+
+# logs
+*.log
+
+# internal docs (kept local)
+docs/
