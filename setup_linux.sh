@@ -14,7 +14,11 @@ cd "$(dirname "$0")"
 PY=${PYTHON:-python3}
 VENV=${VENV:-.venv}
 TORCH="torch==2.11.0 torchvision==0.26.0"
-TORCH_INDEX=https://download.pytorch.org/whl/cu128
+# CUDA build of PyTorch, picked from the driver below unless CUDA=cu126|cu128|cu130 is given:
+#   driver >= 580 -> cu130 (on the RTX 5080 box, driver 595, the cu128 build segfaulted inside libnvrtc.so.12)
+#   driver >= 570 -> cu128 (minimum for RTX 50xx / Blackwell)
+#   older         -> cu126 (fine for L4, A10, T4, RTX 30/40xx)
+CUDA_BUILD=${CUDA:-}
 SUDO=""
 if [ "$(id -u)" != 0 ] && command -v sudo >/dev/null; then SUDO=sudo; fi
 
@@ -31,13 +35,23 @@ echo "== GPU"
 if command -v nvidia-smi >/dev/null && nvidia-smi -L >/dev/null 2>&1; then
     nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader
     driver=$(nvidia-smi --query-gpu=driver_version --format=csv,noheader | head -n1 | cut -d. -f1)
-    if [ "${driver:-0}" -lt 570 ] 2>/dev/null; then
-        echo "WARNING: driver $driver is older than 570; CUDA 12.8 PyTorch (needed for RTX 50xx) will not run." >&2
+    if [ -z "$CUDA_BUILD" ]; then
+        if [ "${driver:-0}" -ge 580 ] 2>/dev/null; then CUDA_BUILD=cu130
+        elif [ "${driver:-0}" -ge 570 ] 2>/dev/null; then CUDA_BUILD=cu128
+        else CUDA_BUILD=cu126; fi
+    fi
+    if nvidia-smi --query-gpu=name --format=csv,noheader | grep -q "RTX 50" && [ "${driver:-0}" -lt 570 ] 2>/dev/null
+    then
+        echo "WARNING: RTX 50xx needs driver >= 570; driver $driver will not run PyTorch on this GPU." >&2
     fi
 else
     echo "WARNING: no GPU visible (nvidia-smi missing or failing). In Docker start the container with --gpus all" \
          "(needs the NVIDIA Container Toolkit on the host)." >&2
 fi
+
+CUDA_BUILD=${CUDA_BUILD:-cu126}
+TORCH_INDEX=https://download.pytorch.org/whl/$CUDA_BUILD
+echo "PyTorch build: $CUDA_BUILD"
 
 echo "== Python"
 "$PY" -c 'import sys; v = sys.version_info; assert v >= (3, 10), f"Python 3.10+ needed, found {v.major}.{v.minor}"'

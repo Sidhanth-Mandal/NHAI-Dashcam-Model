@@ -18,6 +18,9 @@ runs/
 
 # logs
 *.log
+logs/
 
 # internal docs (kept local)
 docs/
+Checkpoints/
+

@@ -1,5 +1,6 @@
 # Install PyTorch first, from the CUDA 12.8 index (RTX 50xx / Blackwell GPUs need cu128 builds):
-#   pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cu128
+#   pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cu130
+#   (cu130 for driver >= 580, cu128 for 570-579, cu126 for older drivers; setup_linux.sh picks it for you)
 # then:
 #   pip install -r requirements.txt
 # setup_linux.sh does both. Versions below are the ones the training script was tested with.
